@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Какой вы алхимик? — карусель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #2a2218;
+      --gold: #b8923a;
+      --gold-soft: #d4b36a;
+      --parchment: #e8dcc4;
+      --leaf: #5a7a4a;
+      --lab: #3d5a4a;
+      --mist: rgba(255, 248, 235, 0.55);
+      --shadow: rgba(42, 34, 24, 0.28);
+      --frame: #f7efe0;
+      --slide-w: min(360px, calc(100vw - 48px));
+      --slide-ratio: 307 / 512;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: "Manrope", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(184, 146, 58, 0.18), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 90% 80%, rgba(90, 122, 74, 0.22), transparent 50%),
+        linear-gradient(160deg, #f3ead6 0%, #d9c9a8 42%, #c5b48f 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px 40px;
+    }
+
+    .stage {
+      width: min(920px, 100%);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    @media (min-width: 880px) {
+      .stage {
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 48px;
+        justify-items: stretch;
+      }
+    }
+
+    .brand {
+      text-align: center;
+      max-width: 420px;
+      animation: rise-in 0.9s ease both;
+    }
+
+    @media (min-width: 880px) {
+      .brand {
+        text-align: left;
+        justify-self: end;
+        padding-right: 12px;
+      }
+    }
+
+    .brand__mark {
+      display: inline-block;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+      color: var(--ink);
+      background: linear-gradient(120deg, #8a6a22 0%, #d4b36a 45%, #7a5a1c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 14px;
+    }
+
+    .brand__mark span {
+      display: block;
+      font-size: 0.42em;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 0.35em;
+      color: var(--lab);
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+    }
+
+    .brand__lead {
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: rgba(42, 34, 24, 0.78);
+      margin-bottom: 22px;
+    }
+
+    .brand__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      justify-content: center;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--lab);
+    }
+
+    @media (min-width: 880px) {
+      .brand__meta {
+        justify-content: flex-start;
+      }
+    }
+
+    .carousel-shell {
+      width: var(--slide-w);
+      animation: rise-in 1s 0.12s ease both;
+    }
+
+    .phone {
+      position: relative;
+      border-radius: 28px;
+      padding: 10px;
+      background:
+        linear-gradient(145deg, #fff8ec, #e6d7ba 40%, #cbb892);
+      box-shadow:
+        0 30px 60px var(--shadow),
+        0 2px 0 rgba(255, 255, 255, 0.45) inset,
+        0 -1px 0 rgba(70, 50, 20, 0.15) inset;
+    }
+
+    .phone::after {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(42, 34, 24, 0.18);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .viewport {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      aspect-ratio: var(--slide-ratio);
+      background: #1e1810;
+      touch-action: pan-y;
+      cursor: grab;
+      isolation: isolate;
+    }
+
+    .viewport:active {
+      cursor: grabbing;
+    }
+
+    .track {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      flex: 0 0 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transform: scale(1.04);
+      transition: transform 6s ease-out, opacity 0.5s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .slide.is-active img {
+      transform: scale(1);
+      animation: kenburns 8s ease-out forwards;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        transparent 70%,
+        rgba(30, 24, 16, 0.12) 100%
+      );
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid rgba(90, 122, 74, 0.35);
+      background: rgba(247, 239, 224, 0.75);
+      color: var(--ink);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .nav-btn:hover {
+      background: #fff8ec;
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .dot {
+      appearance: none;
+      border: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(42, 34, 24, 0.22);
+      cursor: pointer;
+      padding: 0;
+      transition: width 0.35s ease, background 0.35s ease, transform 0.35s ease;
+    }
+
+    .dot.is-active {
+      width: 22px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+      transform: scale(1.05);
+    }
+
+    .progress {
+      margin-top: 12px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(42, 34, 24, 0.12);
+      overflow: hidden;
+    }
+
+    .progress__bar {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--leaf), var(--gold-soft));
+      transform-origin: left center;
+    }
+
+    .progress__bar.is-running {
+      animation: progress-fill var(--autoplay-ms, 4500ms) linear forwards;
+    }
+
+    .hint {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(42, 34, 24, 0.55);
+    }
+
+    .spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffe9a8 0%, rgba(184, 146, 58, 0) 70%);
+      pointer-events: none;
+      animation: float-spark 4.5s ease-in-out infinite;
+      z-index: 5;
+      opacity: 0.8;
+    }
+
+    .spark:nth-child(1) { top: 12%; left: 8%; animation-delay: 0s; }
+    .spark:nth-child(2) { top: 28%; right: 10%; animation-delay: 1.2s; }
+    .spark:nth-child(3) { bottom: 18%; left: 14%; animation-delay: 2.1s; }
+
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes kenburns {
+      from { transform: scale(1.06); }
+      to { transform: scale(1); }
+    }
+
+    @keyframes progress-fill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    @keyframes float-spark {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.35;
+      }
+      50% {
+        transform: translateY(-10px) scale(1.35);
+        opacity: 0.95;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .track,
+      .slide img,
+      .progress__bar,
+      .spark,
+      .brand,
+      .carousel-shell {
+        animation: none !important;
+        transition: none !important;
+      }
+      .slide.is-active img {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="stage">
+      <section class="brand" aria-label="Алхимик">
+        <h1 class="brand__mark">
+          <span>квиз-карусель</span>
+          Алхимик
+        </h1>
+        <p class="brand__lead">
+          Десять кадров из лаборатории — от вопроса «какой вы алхимик?» до приглашения пройти квиз.
+        </p>
+        <div class="brand__meta">
+          <span>10 слайдов</span>
+          <span>автопрокрутка</span>
+          <span>свайп / стрелки</span>
+        </div>
+      </section>
+
+      <section class="carousel-shell" aria-roledescription="карусель" aria-label="Карусель Алхимик">
+        <div class="phone">
+          <div class="spark" aria-hidden="true"></div>
+          <div class="spark" aria-hidden="true"></div>
+          <div class="spark" aria-hidden="true"></div>
+
+          <div class="viewport" id="viewport" tabindex="0">
+            <div class="track" id="track">
+              <div class="slide is-active"><img src="slides/slide-01.png" alt="Слайд 1: Какой вы алхимик?" /></div>
+              <div class="slide"><img src="slides/slide-02.png" alt="Слайд 2: Дверь в лабораторию уже открыта" /></div>
+              <div class="slide"><img src="slides/slide-03.png" alt="Слайд 3: Большинство уверено..." /></div>
+              <div class="slide"><img src="slides/slide-04.png" alt="Слайд 4: Перед вами три двери" /></div>
+              <div class="slide"><img src="slides/slide-05.png" alt="Слайд 5: На столе — четыре предмета" /></div>
+              <div class="slide"><img src="slides/slide-06.png" alt="Слайд 6: Внезапно..." /></div>
+              <div class="slide"><img src="slides/slide-07.png" alt="Слайд 7: Странно..." /></div>
+              <div class="slide"><img src="slides/slide-08.png" alt="Слайд 8: Возможно..." /></div>
+              <div class="slide"><img src="slides/slide-09.png" alt="Слайд 9: Мы создали необычный квиз" /></div>
+              <div class="slide"><img src="slides/slide-10.png" alt="Слайд 10: Осталось сделать один шаг" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="nav-btn" id="prev" type="button" aria-label="Предыдущий слайд">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          </button>
+          <div class="dots" id="dots" role="tablist" aria-label="Навигация по слайдам"></div>
+          <button class="nav-btn" id="next" type="button" aria-label="Следующий слайд">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6" /></svg>
+          </button>
+        </div>
+
+        <div class="progress" aria-hidden="true">
+          <div class="progress__bar" id="progress"></div>
+        </div>
+        <p class="hint" id="counter">1 / 10</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const AUTOPLAY_MS = 4500;
+      const track = document.getElementById("track");
+      const slides = [...track.querySelectorAll(".slide")];
+      const dotsRoot = document.getElementById("dots");
+      const progress = document.getElementById("progress");
+      const counter = document.getElementById("counter");
+      const viewport = document.getElementById("viewport");
+      const prevBtn = document.getElementById("prev");
+      const nextBtn = document.getElementById("next");
+
+      let index = 0;
+      let timer = null;
+      let dragging = false;
+      let startX = 0;
+      let deltaX = 0;
+      let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      document.documentElement.style.setProperty("--autoplay-ms", `${AUTOPLAY_MS}ms`);
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot" + (i === 0 ? " is-active" : "");
+        dot.setAttribute("role", "tab");
+        dot.setAttribute("aria-label", `Слайд ${i + 1}`);
+        dot.addEventListener("click", () => goTo(i, true));
+        dotsRoot.appendChild(dot);
+      });
+
+      const dots = [...dotsRoot.querySelectorAll(".dot")];
+
+      function render() {
+        track.style.transform = `translate3d(${-index * 100}%, 0, 0)`;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("is-active", i === index);
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === index);
+          dot.setAttribute("aria-selected", i === index ? "true" : "false");
+        });
+        counter.textContent = `${index + 1} / ${slides.length}`;
+      }
+
+      function restartProgress() {
+        progress.classList.remove("is-running");
+        void progress.offsetWidth;
+        if (!reducedMotion) {
+          progress.classList.add("is-running");
+        } else {
+          progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+        }
+      }
+
+      function stopAutoplay() {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        progress.classList.remove("is-running");
+      }
+
+      function startAutoplay() {
+        stopAutoplay();
+        if (reducedMotion) return;
+        restartProgress();
+        timer = setTimeout(() => goTo(index + 1, false), AUTOPLAY_MS);
+      }
+
+      function goTo(next, userInitiated) {
+        index = ((next % slides.length) + slides.length) % slides.length;
+        render();
+        if (userInitiated) {
+          startAutoplay();
+        } else {
+          restartProgress();
+          timer = setTimeout(() => goTo(index + 1, false), AUTOPLAY_MS);
+        }
+      }
+
+      prevBtn.addEventListener("click", () => goTo(index - 1, true));
+      nextBtn.addEventListener("click", () => goTo(index + 1, true));
+
+      viewport.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          goTo(index - 1, true);
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goTo(index + 1, true);
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.target !== document.body && e.target !== viewport) return;
+        if (e.key === "ArrowLeft") goTo(index - 1, true);
+        if (e.key === "ArrowRight") goTo(index + 1, true);
+      });
+
+      function onPointerDown(clientX) {
+        dragging = true;
+        startX = clientX;
+        deltaX = 0;
+        stopAutoplay();
+        track.style.transition = "none";
+      }
+
+      function onPointerMove(clientX) {
+        if (!dragging) return;
+        deltaX = clientX - startX;
+        const pct = (deltaX / viewport.clientWidth) * 100;
+        track.style.transform = `translate3d(${-index * 100 + pct}%, 0, 0)`;
+      }
+
+      function onPointerUp() {
+        if (!dragging) return;
+        dragging = false;
+        track.style.transition = "";
+        const threshold = viewport.clientWidth * 0.18;
+        if (deltaX > threshold) goTo(index - 1, true);
+        else if (deltaX < -threshold) goTo(index + 1, true);
+        else {
+          render();
+          startAutoplay();
+        }
+      }
+
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        viewport.setPointerCapture(e.pointerId);
+        onPointerDown(e.clientX);
+      });
+      viewport.addEventListener("pointermove", (e) => onPointerMove(e.clientX));
+      viewport.addEventListener("pointerup", onPointerUp);
+      viewport.addEventListener("pointercancel", onPointerUp);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopAutoplay();
+        else startAutoplay();
+      });
+
+      render();
+      startAutoplay();
+    })();
+  </script>
+</body>
+</html>
